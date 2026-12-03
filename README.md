@@ -23,6 +23,8 @@ export const Phone = () => <ClaudeCodeMobile view="session" title="Spring Order 
 
 A message list is plain data (`Msg[]`): `user`, `reply`, `tool`, `note`, `status`, `card`, `question` and `agents`. A `question` draws the AskUserQuestion board. Pass `onPick` to `ClaudeCodeDesktop`, `ClaudeCodeMobile` or `ChatColumn`, and each option of a question becomes a `<button data-part="question-option" data-index="i">` that calls `onPick(i)`. Without `onPick`, the board is a still picture.
 
+With `onPick`, the option rows are `<button data-part="question-option" data-index="i">` instead of `<div data-part="option">`; the Other row stays a `div`.
+
 ## Exports
 
 - Screens: `ClaudeCodeDesktop` (sizes `small`, `medium`, `large`), `ClaudeCodeMobile` and `ClaudeCodeMobileScreen` (views `session`, `new`, `home`, `drawer`), `ClaudeChatMobile` and `ClaudeChatMobileScreen`.

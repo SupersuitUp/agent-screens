@@ -201,5 +201,167 @@
    "margin-bottom": "2px",
    "font-size": "18px"
   }
+ ],
+ "mobile-question": [
+  {
+   "part": "header",
+   "font-size": "14.82px",
+   "margin-bottom": "6.6499999999999995px"
+  },
+  {
+   "part": "question",
+   "margin-bottom": "11.4px"
+  },
+  {
+   "part": "option",
+   "gap": "12.35px",
+   "padding": "8.55px 9.5px",
+   "border-radius": "7px"
+  },
+  {
+   "part": "number",
+   "width": "25.650000000000002px",
+   "height": "25.650000000000002px",
+   "border-radius": "5px",
+   "font-size": "14.25px"
+  },
+  {
+   "part": "description",
+   "font-size": "16.72px"
+  },
+  {
+   "part": "option",
+   "gap": "12.35px",
+   "padding": "8.55px 9.5px",
+   "border-radius": "7px"
+  },
+  {
+   "part": "number",
+   "width": "25.650000000000002px",
+   "height": "25.650000000000002px",
+   "border-radius": "5px",
+   "font-size": "14.25px"
+  },
+  {
+   "part": "description",
+   "font-size": "16.72px"
+  },
+  {
+   "part": "other",
+   "gap": "12.35px",
+   "padding": "8.55px 9.5px",
+   "border-radius": "7px"
+  },
+  {
+   "part": "number",
+   "width": "25.650000000000002px",
+   "height": "25.650000000000002px",
+   "border-radius": "5px",
+   "font-size": "14.25px"
+  },
+  {
+   "part": "description",
+   "font-size": "16.72px"
+  },
+  {
+   "part": "title-pill",
+   "width": "172px",
+   "border-radius": "21.5px",
+   "line-height": "1.15",
+   "padding": "0 12px"
+  },
+  {
+   "part": "composer",
+   "left": "16px",
+   "right": "16px",
+   "bottom": "34px",
+   "height": "50px",
+   "border-radius": "25px",
+   "gap": "10px",
+   "padding": "0 6px"
+  }
+ ],
+ "mobile-question-pick": [
+  {
+   "part": "header",
+   "font-size": "14.82px",
+   "margin-bottom": "6.6499999999999995px"
+  },
+  {
+   "part": "question",
+   "margin-bottom": "11.4px"
+  },
+  {
+   "part": "question-option",
+   "gap": "12.35px",
+   "padding": "8.55px 9.5px",
+   "border-radius": "7px",
+   "margin": "0",
+   "width": "100%"
+  },
+  {
+   "part": "number",
+   "width": "25.650000000000002px",
+   "height": "25.650000000000002px",
+   "border-radius": "5px",
+   "font-size": "14.25px"
+  },
+  {
+   "part": "description",
+   "font-size": "16.72px"
+  },
+  {
+   "part": "question-option",
+   "gap": "12.35px",
+   "padding": "8.55px 9.5px",
+   "border-radius": "7px",
+   "margin": "0",
+   "width": "100%"
+  },
+  {
+   "part": "number",
+   "width": "25.650000000000002px",
+   "height": "25.650000000000002px",
+   "border-radius": "5px",
+   "font-size": "14.25px"
+  },
+  {
+   "part": "description",
+   "font-size": "16.72px"
+  },
+  {
+   "part": "other",
+   "gap": "12.35px",
+   "padding": "8.55px 9.5px",
+   "border-radius": "7px"
+  },
+  {
+   "part": "number",
+   "width": "25.650000000000002px",
+   "height": "25.650000000000002px",
+   "border-radius": "5px",
+   "font-size": "14.25px"
+  },
+  {
+   "part": "description",
+   "font-size": "16.72px"
+  },
+  {
+   "part": "title-pill",
+   "width": "172px",
+   "border-radius": "21.5px",
+   "line-height": "1.15",
+   "padding": "0 12px"
+  },
+  {
+   "part": "composer",
+   "left": "16px",
+   "right": "16px",
+   "bottom": "34px",
+   "height": "50px",
+   "border-radius": "25px",
+   "gap": "10px",
+   "padding": "0 6px"
+  }
  ]
 }

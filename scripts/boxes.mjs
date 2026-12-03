@@ -17,6 +17,9 @@ export function boxesOf(html) {
   });
 }
 
+// A question with two options, one recommended: the rows are boxes too, drawn as divs and, with onPick, as buttons.
+const QUESTION = { kind: 'question', header: 'Sourdough', question: 'Which sourdough goes on the Corbett shelves?', options: [{ label: 'Country sourdough', description: 'What they had last year.', recommended: true }, { label: 'Seeded sourdough', description: 'New to them, and it keeps a day longer.' }] };
+
 export function cases(kit) {
   const S = kit.samples;
   return {
@@ -27,6 +30,8 @@ export function cases(kit) {
     'mobile-new': [kit.ClaudeCodeMobile, { view: 'new' }],
     'mobile-home': [kit.ClaudeCodeMobile, { view: 'home' }],
     'mobile-drawer': [kit.ClaudeCodeMobile, { view: 'drawer' }],
+    'mobile-question': [kit.ClaudeCodeMobile, { view: 'session', title: 'Spring Order Quote', messages: [QUESTION] }],
+    'mobile-question-pick': [kit.ClaudeCodeMobile, { view: 'session', title: 'Spring Order Quote', messages: [QUESTION], onPick: () => {} }],
   };
 }
 

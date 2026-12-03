@@ -182,7 +182,7 @@ function QuestionBoard({ q, body, style, onPick }: { q: Extract<Msg, { kind: 'qu
         // row's exact geometry and resets what a browser gives a button, so the picture does not move.
         if (onPick && !o.other) {
           return (
-            <button key={j} type="button" data-part="question-option" data-index={j} data-picked={picked ? 'true' : undefined} data-recommended={o.recommended ? 'true' : undefined} onClick={() => onPick(j)} style={{ ...row, border: 'none', margin: 0, textAlign: 'left', width: '100%', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
+            <button key={j} type="button" data-part="question-option" data-index={j} data-picked={picked ? 'true' : undefined} data-recommended={o.recommended ? 'true' : undefined} onClick={() => onPick(j)} style={{ ...row, boxSizing: 'border-box', appearance: 'none', border: 'none', margin: 0, textAlign: 'left', width: '100%', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
               {inner}
             </button>
           );
