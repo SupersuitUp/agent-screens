@@ -1,0 +1,47 @@
+{
+  "name": "@supersuit/agent-screens",
+  "version": "0.1.0",
+  "description": "The Claude Code desktop and iPhone screens as React components, drawn from captures of the real app. No logo, no capture.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SupersuitUp/agent-screens.git"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./references.json": "./src/references.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --jsx=automatic --external:react --external:react/jsx-runtime --outfile=dist/index.js && tsc --emitDeclarationOnly --declaration --jsx react-jsx --outDir dist src/index.ts",
+    "test": "node --test test/*.test.mjs",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "esbuild": "0.25.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

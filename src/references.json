@@ -1,0 +1,21 @@
+{
+  "maxAgeDays": 90,
+  "note": "One entry per screen in this package. `reviewed` is the date someone last compared the drawn screen with its reference captures and fixed any difference. The reference captures are kept privately and compared on a proof page; none is published here. `file` is relative to the package root.",
+  "screens": {
+    "claude-code-desktop": {
+      "component": "ClaudeCodeDesktop (size: small, medium, large)",
+      "file": "src/ClaudeCodeDesktop.tsx",
+      "reviewed": "2026-11-14"
+    },
+    "claude-code-mobile": {
+      "component": "ClaudeCodeMobile (views: session, new, home, drawer)",
+      "file": "src/ClaudeCodeMobile.tsx",
+      "reviewed": "2026-11-14"
+    },
+    "claude-chat-mobile": {
+      "component": "ClaudeChatMobile (the Chat side, for contrast only)",
+      "file": "src/ClaudeCodeMobile.tsx",
+      "reviewed": "2026-11-14"
+    }
+  }
+}
