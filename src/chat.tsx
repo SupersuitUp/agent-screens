@@ -1,6 +1,6 @@
 import React from 'react';
 import { CLAUDE_CODE as C } from './tokens';
-import { enterStyle, streamOpacity } from './motion';
+import { enterStyle, growOf, streamOpacity } from './motion';
 
 /*
  * What a chat inside a Claude Code session is made of, as the Claude app draws it on the Code side
@@ -226,6 +226,11 @@ export type ChatMotion = {
   enter?: (number | undefined)[];
   stream?: (StreamTail | undefined)[];
   reduced?: boolean;
+  /**
+   * a row opening up inside the list (not at its end): its drawn height `h` (the host's layout) and linear progress `p`
+   * of the expand; the row and its gap grow from 0 (growOf), so what is under it slides down
+   */
+  grow?: ({ h: number; p: number } | undefined)[];
   /** a host's stable id per message: each row of a `question` then carries `data-tap="<id>:<row>"` (Other last), so a host can name what a finger taps */
   taps?: (string | undefined)[];
 };
@@ -237,11 +242,12 @@ export type ChatMotion = {
  * Motion (motion.ts): `enter[i]` is message i's enter progress 0..1 (left out: at rest), drawn with the measured fade-up
  * or step-in; `stream[i]` fades a streaming reply's newest chunk; `reduced` draws no rise and no ease.
  */
-export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn = 0, toolIcons = false, linkTone = 'ink', onPick, enter, stream, reduced = false, taps }: { msgs: Msg[]; body: number; line: number; bubbleMax?: string | number; gap?: number; turn?: number; toolIcons?: boolean; linkTone?: 'ink' | 'blue'; onPick?: (index: number) => void } & ChatMotion) {
+export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn = 0, toolIcons = false, linkTone = 'ink', onPick, enter, stream, reduced = false, taps, grow }: { msgs: Msg[]; body: number; line: number; bubbleMax?: string | number; gap?: number; turn?: number; toolIcons?: boolean; linkTone?: 'ink' | 'blue'; onPick?: (index: number) => void } & ChatMotion) {
   return (
     <div style={{ fontFamily: C.sans, fontSize: body, lineHeight: `${line}px`, color: C.ink }}>
       {msgs.map((m, i) => {
-        const mb = { marginBottom: gap, ...enterStyle(m.kind, enter?.[i], reduced) };
+        const g = grow?.[i] ? growOf(grow[i]!.h, gap, grow[i]!.p, reduced) : undefined;
+        const mb: React.CSSProperties = { marginBottom: g ? g.gap : gap, ...enterStyle(m.kind, enter?.[i], reduced), ...(g ? { maxHeight: g.height, overflow: 'hidden' } : {}) };
         switch (m.kind) {
           case 'user':
             return (

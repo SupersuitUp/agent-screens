@@ -95,3 +95,18 @@ test('a host can name what a finger taps: board rows and the send button carry d
   assert.match(mobile({ messages: [], working: true, composer: { text: 'next' }, sendTap: 'send' }), /data-tap="send"/);
   assert.match(renderToStaticMarkup(React.createElement(kit.ClaudeCodeDesktop, { title: 'T', messages: [], sendTap: 'send' })), /data-part="composer" data-tap="send"/);
 });
+
+test('a row opening up inside the list grows its height and gap from 0 over the follow\'s 300 ms, and the layout counts what has grown', () => {
+  assert.deepEqual([kit.ROW_OPEN.ms, [...kit.ROW_OPEN.easing], kit.ROW_OPEN.measured], [300, [0.22, 1, 0.36, 1], false]);
+  assert.equal(kit.growOf(27, 22, 1), undefined);
+  assert.equal(kit.growOf(27, 22, 0.3, true), undefined, 'reduced: full size at once');
+  assert.deepEqual(kit.growOf(27, 22, 0), { height: 0, gap: 0 });
+  const half = kit.growOf(27, 22, 0.5);
+  assert.ok(half.height > 0 && half.height < 27 && half.gap > 0 && half.gap < 22);
+  const m = kit.PHONE_CHAT.metrics;
+  const html = mobile({ messages: MSGS, grow: [undefined, { h: 27, p: 0.5 }, undefined] });
+  assert.match(html, new RegExp(`data-kind="tool" style="margin-bottom:${half.gap}px;max-height:${half.height}px;overflow:hidden;`));
+  const lay = kit.chatLayout(MSGS, m, [undefined, { h: m.line, p: 0.5 }, undefined]);
+  const full = kit.chatLayout(MSGS, m);
+  assert.ok(Math.abs(full.total - lay.total - (m.line - kit.growOf(m.line, m.gap, 0.5).height) - (m.gap - kit.growOf(m.line, m.gap, 0.5).gap)) < 1e-9);
+});

@@ -1,5 +1,6 @@
 import type { Msg, QuestionOption } from './chat';
 import { CLAUDE_CODE as C } from './tokens';
+import { growOf } from './motion';
 
 /*
  * Where the chat's messages sit, worked out from the same numbers ChatColumn draws with, so a host can move the list
@@ -115,15 +116,18 @@ export function messageHeight(msg: Msg, m: ChatMetrics): number {
 /**
  * The column's layout: each message's top and height from the column's top, and the column's whole height (each
  * message carries the gap under it; ChatColumn's top margin on a person's turn collapses into the gap above it).
+ * `grow` is the host's ChatMotion.grow: a row opening up counts only what it has grown to.
  */
-export function chatLayout(msgs: Msg[], m: ChatMetrics): { tops: number[]; heights: number[]; total: number } {
+export function chatLayout(msgs: Msg[], m: ChatMetrics, grow?: ({ h: number; p: number } | undefined)[]): { tops: number[]; heights: number[]; total: number } {
   const tops: number[] = [], heights: number[] = [];
   let y = 0;
-  for (const msg of msgs) {
-    const h = messageHeight(msg, m);
+  msgs.forEach((msg, i) => {
+    // a row still opening up (ChatMotion.grow) takes only the part of its height and gap it has grown to
+    const g = grow?.[i] ? growOf(grow[i]!.h, m.gap, grow[i]!.p) : undefined;
+    const h = g ? g.height : messageHeight(msg, m);
     tops.push(y);
     heights.push(h);
-    y += h + m.gap;
-  }
+    y += h + (g ? g.gap : m.gap);
+  });
   return { tops, heights, total: y };
 }

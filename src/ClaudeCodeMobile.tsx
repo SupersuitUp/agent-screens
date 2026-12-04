@@ -102,7 +102,7 @@ function PhoneComposer({ text, placeholder, working, tap }: { text?: string; pla
   );
 }
 
-function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspace', messages = [], progress = 1, working, composer = {}, scroll = 0, turn = 0, onPick, enter, stream, reduced, taps, sendTap }: ClaudeCodeMobileProps) {
+function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspace', messages = [], progress = 1, working, composer = {}, scroll = 0, turn = 0, onPick, enter, stream, reduced, taps, sendTap, grow }: ClaudeCodeMobileProps) {
   const shown = revealMessages(messages, progress);
   // the chat's band and column come from layout.ts, which a host reads to find a row or ease the follow
   const K = PHONE_CHAT;
@@ -110,7 +110,7 @@ function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspa
     <>
       <div style={{ position: 'absolute', left: 0, right: 0, top: K.top, bottom: P.h - K.bottom, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: K.left, right: K.right, bottom: K.rest - scroll }}>
-          <ChatColumn msgs={shown} body={K.metrics.body} line={K.metrics.line} gap={K.metrics.gap} bubbleMax={`${Math.round(K.metrics.bubbleMax * 100)}%`} turn={turn} toolIcons onPick={onPick} enter={enter} stream={stream} reduced={reduced} taps={taps} />
+          <ChatColumn msgs={shown} body={K.metrics.body} line={K.metrics.line} gap={K.metrics.gap} bubbleMax={`${Math.round(K.metrics.bubbleMax * 100)}%`} turn={turn} toolIcons onPick={onPick} enter={enter} stream={stream} reduced={reduced} taps={taps} grow={grow} />
         </div>
       </div>
       {/* the header floats over the chat, as glass pills */}

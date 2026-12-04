@@ -107,3 +107,17 @@ export const streamOpacity = (p: number, reduced = false) => (reduced ? (p > 0 ?
  * followLeft(p)` px lower and eases up to rest. Reduced motion: there at once.
  */
 export const followLeft = (p: number, reduced = false) => (reduced || p >= 1 ? 0 : p <= 0 ? 1 : 1 - cubicBezier(SCROLL_FOLLOW.easing, p));
+
+/**
+ * A row that opens up inside the list rather than at its end (a work row above the Working line): its height and the
+ * gap under it grow from 0, so the rows above slide up and the rows under it stay put instead of jumping. OURS, not
+ * measured: it runs on SCROLL_FOLLOW's 300 ms and curve, so the rows above move exactly as they do when a message is
+ * added at the end (ROW_EXPAND, the app's measured fold, is a person opening a row, and moves 53% of it in a frame).
+ * `p` is linear progress 0..1; `h` the row's drawn height. Reduced motion: full size at once.
+ */
+export const ROW_OPEN = { ms: SCROLL_FOLLOW.ms, easing: SCROLL_FOLLOW.easing, measured: false } as const;
+export function growOf(h: number, gap: number, p: number | undefined, reduced = false): { height: number; gap: number } | undefined {
+  if (p === undefined || p >= 1 || reduced) return undefined;
+  const k = cubicBezier(ROW_OPEN.easing, Math.max(0, p));
+  return { height: Math.round(h * k * 100) / 100, gap: Math.round(gap * k * 100) / 100 };
+}
