@@ -83,3 +83,15 @@ test('the layout: heights grow by whole lines with the text, a board lists a row
   // the send button sits inside the composer at the bottom right
   assert.ok(kit.PHONE_SEND.x > 360 && kit.PHONE_SEND.y > 860);
 });
+
+test('a host can name what a finger taps: board rows and the send button carry data-tap only when asked', () => {
+  const q = { kind: 'question', question: 'Which?', options: [{ label: 'A' }, { label: 'B' }] };
+  assert.doesNotMatch(mobile({ messages: [q] }), /data-tap/);
+  const html = mobile({ messages: [q], taps: ['t1.s4.q0'], sendTap: 'send' });
+  assert.match(html, /data-part="option" data-tap="t1\.s4\.q0:0"/);
+  assert.match(html, /data-part="other" data-tap="t1\.s4\.q0:2"/);
+  assert.match(html, /data-tap="send"/);
+  // text typed while a turn runs is queued with send, never stop
+  assert.match(mobile({ messages: [], working: true, composer: { text: 'next' }, sendTap: 'send' }), /data-tap="send"/);
+  assert.match(renderToStaticMarkup(React.createElement(kit.ClaudeCodeDesktop, { title: 'T', messages: [], sendTap: 'send' })), /data-part="composer" data-tap="send"/);
+});

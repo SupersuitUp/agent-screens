@@ -53,6 +53,8 @@ export type ClaudeCodeMobileProps = {
   footer?: string | false;
   /** with it, each option of a `question` message is a button that calls it with the option's index */
   onPick?: (index: number) => void;
+  /** a host's id for the send button: it then carries `data-tap` (a finger pressing send) */
+  sendTap?: string;
 } & ChatMotion;
 
 const P = C.phone, U = C.phoneUi, W = P.w, H = P.h;
@@ -78,28 +80,29 @@ const D = {
   sched: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM8 4.8V8l2.2 1.4',
 };
 
-const Circle = ({ children, size = 44, bg = U.round, style }: { children: React.ReactNode; size?: number; bg?: string; style?: React.CSSProperties }) => (
-  <span style={{ width: size, height: size, borderRadius: size / 2, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', ...style }}>{children}</span>
+const Circle = ({ children, size = 44, bg = U.round, style, tap }: { children: React.ReactNode; size?: number; bg?: string; style?: React.CSSProperties; tap?: string }) => (
+  <span data-tap={tap} style={{ width: size, height: size, borderRadius: size / 2, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', ...style }}>{children}</span>
 );
 const DeviceMark = ({ s = 18, dot = true }: { s?: number; dot?: boolean }) => (
   <span style={{ position: 'relative', display: 'inline-flex' }}><I d={D.laptop} s={s} c={C.ink} />{dot && <span style={{ position: 'absolute', right: -1, top: -1, width: s * 0.32, height: s * 0.32, borderRadius: '50%', background: '#2BAE3A' }} />}</span>
 );
 
 /** The phone's message box: one line, a "+", a microphone and send (or stop while a turn runs). */
-function PhoneComposer({ text, placeholder, working }: { text?: string; placeholder: string; working?: boolean }) {
+function PhoneComposer({ text, placeholder, working, tap }: { text?: string; placeholder: string; working?: boolean; tap?: string }) {
   return (
     <div data-part="composer" style={{ position: 'absolute', left: P.pad, right: P.pad, bottom: 34, height: P.composerH, borderRadius: P.composerR, background: U.field, border: `1px solid ${U.fieldEdge}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px', fontFamily: C.sans, zIndex: 6 }}>
       <Circle size={36}><I d={D.plus} s={17} c={C.ink} /></Circle>
       <span style={{ flex: 1, fontSize: P.body - 1, color: text ? C.ink : 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text || placeholder}</span>
       <Circle size={36}><I d={D.mic} s={17} c={C.ink} /></Circle>
-      {working
+      {/* while a turn runs the box shows stop; once there is text to queue, send comes back (the message waits for the turn) */}
+      {working && !text
         ? <Circle size={36}><span data-part="stop" style={{ width: 12, height: 12, borderRadius: 2.5, background: C.ink }} /></Circle>
-        : <Circle size={36} bg={text ? U.send : U.sendIdle}><I d={D.up} s={17} c={text ? '#fff' : 'rgba(255,255,255,0.45)'} /></Circle>}
+        : <Circle size={36} bg={text ? U.send : U.sendIdle} tap={tap}><I d={D.up} s={17} c={text ? '#fff' : 'rgba(255,255,255,0.45)'} /></Circle>}
     </div>
   );
 }
 
-function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspace', messages = [], progress = 1, working, composer = {}, scroll = 0, turn = 0, onPick, enter, stream, reduced }: ClaudeCodeMobileProps) {
+function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspace', messages = [], progress = 1, working, composer = {}, scroll = 0, turn = 0, onPick, enter, stream, reduced, taps, sendTap }: ClaudeCodeMobileProps) {
   const shown = revealMessages(messages, progress);
   // the chat's band and column come from layout.ts, which a host reads to find a row or ease the follow
   const K = PHONE_CHAT;
@@ -107,7 +110,7 @@ function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspa
     <>
       <div style={{ position: 'absolute', left: 0, right: 0, top: K.top, bottom: P.h - K.bottom, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: K.left, right: K.right, bottom: K.rest - scroll }}>
-          <ChatColumn msgs={shown} body={K.metrics.body} line={K.metrics.line} gap={K.metrics.gap} bubbleMax={`${Math.round(K.metrics.bubbleMax * 100)}%`} turn={turn} toolIcons onPick={onPick} enter={enter} stream={stream} reduced={reduced} />
+          <ChatColumn msgs={shown} body={K.metrics.body} line={K.metrics.line} gap={K.metrics.gap} bubbleMax={`${Math.round(K.metrics.bubbleMax * 100)}%`} turn={turn} toolIcons onPick={onPick} enter={enter} stream={stream} reduced={reduced} taps={taps} />
         </div>
       </div>
       {/* the header floats over the chat, as glass pills */}
@@ -124,7 +127,7 @@ function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspa
           <span style={{ fontSize: 18, fontWeight: 300 }}>i</span>
         </span>
       </div>
-      <PhoneComposer text={composer.text} placeholder={composer.placeholder ?? (working ? 'Queue for after this turn…' : 'Reply to Claude or hold to talk')} working={working} />
+      <PhoneComposer text={composer.text} placeholder={composer.placeholder ?? (working ? 'Queue for after this turn…' : 'Reply to Claude or hold to talk')} working={working} tap={sendTap} />
     </>
   );
 }
