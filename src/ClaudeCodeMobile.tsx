@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChatColumn, revealMessages, Spinner, type Msg } from './chat';
+import { ChatColumn, revealMessages, Spinner, type ChatMotion, type Msg } from './chat';
+import { PHONE_CHAT } from './layout';
 import { IPhoneFrame } from './devices';
 import { CLAUDE_CODE as C } from './tokens';
 
@@ -40,7 +41,8 @@ export type ClaudeCodeMobileProps = {
   sessions?: MobileSession[];
   /** 0..1, a ring on the drawer's Code row (or the home's "Code" title) for a video's callout */
   codeHot?: number;
-  /** px the chat is scrolled up from its pinned bottom */
+  /** px the chat is scrolled up from its pinned bottom (a host easing the follow to a new message passes the distance
+   *  still to go, which falls to 0; fractions are kept) */
   scroll?: number;
   scale?: number;
   time?: string;
@@ -51,7 +53,7 @@ export type ClaudeCodeMobileProps = {
   footer?: string | false;
   /** with it, each option of a `question` message is a button that calls it with the option's index */
   onPick?: (index: number) => void;
-};
+} & ChatMotion;
 
 const P = C.phone, U = C.phoneUi, W = P.w, H = P.h;
 const STATUS = 54;
@@ -97,13 +99,15 @@ function PhoneComposer({ text, placeholder, working }: { text?: string; placehol
   );
 }
 
-function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspace', messages = [], progress = 1, working, composer = {}, scroll = 0, turn = 0, onPick }: ClaudeCodeMobileProps) {
+function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspace', messages = [], progress = 1, working, composer = {}, scroll = 0, turn = 0, onPick, enter, stream, reduced }: ClaudeCodeMobileProps) {
   const shown = revealMessages(messages, progress);
+  // the chat's band and column come from layout.ts, which a host reads to find a row or ease the follow
+  const K = PHONE_CHAT;
   return (
     <>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS + 30, bottom: 34 + P.composerH + 14, overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', left: P.pad, right: P.pad + 4, bottom: 6 - scroll }}>
-          <ChatColumn msgs={shown} body={P.body} line={P.line} gap={22} bubbleMax="86%" turn={turn} toolIcons onPick={onPick} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: K.top, bottom: P.h - K.bottom, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', left: K.left, right: K.right, bottom: K.rest - scroll }}>
+          <ChatColumn msgs={shown} body={K.metrics.body} line={K.metrics.line} gap={K.metrics.gap} bubbleMax={`${Math.round(K.metrics.bubbleMax * 100)}%`} turn={turn} toolIcons onPick={onPick} enter={enter} stream={stream} reduced={reduced} />
         </div>
       </div>
       {/* the header floats over the chat, as glass pills */}
