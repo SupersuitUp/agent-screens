@@ -26,7 +26,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --jsx=automatic --external:react --external:react/jsx-runtime --outfile=dist/index.js && tsc --emitDeclarationOnly --declaration --jsx react-jsx --outDir dist src/index.ts",
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --jsx=automatic --external:react --external:react/jsx-runtime --outfile=dist/index.js && tsc -p tsconfig.build.json",
     "test": "node --test test/*.test.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm run build"
