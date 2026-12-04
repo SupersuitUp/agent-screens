@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChatColumn, revealMessages, Spinner, type Msg } from './chat';
+import { ChatColumn, revealMessages, Spinner, type ChatMotion, type Msg } from './chat';
 import { CLAUDE_CODE as C } from './tokens';
 
 /*
@@ -75,7 +75,9 @@ export type ClaudeCodeDesktopProps = {
   chrome?: boolean;
   /** with it, each option of a `question` message is a button that calls it with the option's index */
   onPick?: (index: number) => void;
-};
+  /** a host's id for the message box: it then carries `data-tap` (a pointer clicking into it to send) */
+  sendTap?: string;
+} & ChatMotion;
 
 const Icon = ({ d, size = 16, color = C.ink, w = 1.3 }: { d: string; size?: number; color?: string; w?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" style={{ flex: 'none' }}><path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -221,7 +223,7 @@ export function ClaudeCodeDesktop(props: ClaudeCodeDesktopProps) {
         {/* the chat */}
         <div style={{ position: 'absolute', left: sideW, width: mainW, top: D.topH, bottom: working ? 150 : 100, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: (mainW - colW) / 2, width: colW, ...(pinBottom ? { bottom: 14 - scroll } : { top: 22 - scroll }) }}>
-            <ChatColumn msgs={shown} body={D.body} line={D.line} turn={turn} onPick={onPick} />
+            <ChatColumn msgs={shown} body={D.body} line={D.line} turn={turn} onPick={onPick} enter={props.enter} stream={props.stream} reduced={props.reduced} taps={props.taps} grow={props.grow} />
           </div>
         </div>
         {working && (
@@ -230,7 +232,7 @@ export function ClaudeCodeDesktop(props: ClaudeCodeDesktopProps) {
           </div>
         )}
         {/* the message box and the model line */}
-        <div data-part="composer" style={{ position: 'absolute', left: sideW + (mainW - boxW) / 2, width: boxW, bottom: 46, height: D.composerH, borderRadius: D.composerR, background: C.composer, border: `1px solid ${C.composerEdge}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 13, padding: '0 14px 0 16px', fontSize: D.side, color: composer.text ? C.ink : C.mute }}>
+        <div data-part="composer" data-tap={props.sendTap} style={{ position: 'absolute', left: sideW + (mainW - boxW) / 2, width: boxW, bottom: 46, height: D.composerH, borderRadius: D.composerR, background: C.composer, border: `1px solid ${C.composerEdge}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 13, padding: '0 14px 0 16px', fontSize: D.side, color: composer.text ? C.ink : C.mute }}>
           <Icon d={ICON.plus} size={18} color={C.ink} />
           <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{composer.text || composer.placeholder || '⏎ to send, ⌘⏎ to queue for later'}</span>
           {working && <span data-part="stop" style={{ width: 13, height: 13, borderRadius: 2.5, background: C.ink }} />}
@@ -303,7 +305,7 @@ export function CollapsedToggle({ hot = 0 }: { hot?: number }) {
  * commands"); and the right panel still open, with Environment, Context (a blue bar under 75%) and
  * Outputs. The chat column, the box and the panel keep the medium window's sizes.
  */
-function SmallDesktop({ title, emoji, messages, progress = 1, panel = {}, composer = {}, working = false, footer = 'Opus 5.5', toggleHot = 0, scroll = 0, pinBottom = false, width = DESKTOP_SIZES.small.w, height = DESKTOP_SIZES.small.h, scale = 1, turn = 0, mode = 'code', onPick }: ClaudeCodeDesktopProps) {
+function SmallDesktop({ title, emoji, messages, progress = 1, panel = {}, composer = {}, working = false, footer = 'Opus 5.5', toggleHot = 0, scroll = 0, pinBottom = false, width = DESKTOP_SIZES.small.w, height = DESKTOP_SIZES.small.h, scale = 1, turn = 0, mode = 'code', onPick, enter, stream, reduced, taps, sendTap, grow }: ClaudeCodeDesktopProps) {
   const D = C.desk;
   const panelW = panel === false ? 0 : D.panelW;
   const mainW = width - panelW;
@@ -329,10 +331,10 @@ function SmallDesktop({ title, emoji, messages, progress = 1, panel = {}, compos
         </div>
         <div style={{ position: 'absolute', left: 0, width: mainW, top: D.topH, bottom: working ? 150 : 100, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 58, width: colW, ...(pinBottom ? { bottom: 14 - scroll } : { top: 4 - scroll }) }}>
-            <ChatColumn msgs={shown} body={D.body} line={D.line} turn={turn} linkTone="blue" onPick={onPick} />
+            <ChatColumn msgs={shown} body={D.body} line={D.line} turn={turn} linkTone="blue" onPick={onPick} enter={enter} stream={stream} reduced={reduced} taps={taps} grow={grow} />
           </div>
         </div>
-        <div data-part="composer" style={{ position: 'absolute', left: (mainW - boxW) / 2, width: boxW, bottom: 46, height: D.composerH + 2, borderRadius: D.composerR + 4, background: C.composer, border: `1px solid ${C.composerEdge}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 13, padding: '0 14px 0 16px', fontSize: D.side, color: composer.text ? C.ink : C.mute }}>
+        <div data-part="composer" data-tap={sendTap} style={{ position: 'absolute', left: (mainW - boxW) / 2, width: boxW, bottom: 46, height: D.composerH + 2, borderRadius: D.composerR + 4, background: C.composer, border: `1px solid ${C.composerEdge}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 13, padding: '0 14px 0 16px', fontSize: D.side, color: composer.text ? C.ink : C.mute }}>
           <Icon d={ICON.plus} size={18} color={C.ink} />
           <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{composer.text || composer.placeholder || (working ? '⏎ to send, ⌘⏎ to queue for later' : 'Type / for commands')}</span>
           {working && <span data-part="stop" style={{ width: 13, height: 13, borderRadius: 2.5, background: C.ink }} />}

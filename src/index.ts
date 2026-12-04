@@ -5,6 +5,8 @@
 export * from './tokens';
 export * from './chat';
 export * from './devices';
+export * from './motion';
+export * from './layout';
 export * as samples from './samples';
 export { ClaudeCodeDesktop, ModeToggle, CollapsedToggle, codeTogglePoint, COLLAPSED_CONTROLS, DESKTOP_SIZES } from './ClaudeCodeDesktop';
 export type { ClaudeCodeDesktopProps, DesktopTask, DesktopOutput, DesktopSize, SessionGroup } from './ClaudeCodeDesktop';

@@ -1,5 +1,6 @@
 import React from 'react';
 import { CLAUDE_CODE as C } from './tokens';
+import { enterStyle, growOf, streamOpacity } from './motion';
 
 /*
  * What a chat inside a Claude Code session is made of, as the Claude app draws it on the Code side
@@ -73,6 +74,29 @@ export function cutInline(t: Inline[] | string, n: number): Inline[] {
   }
   return out;
 }
+
+/** The inline runs from character `from` on (the counterpart of cutInline). */
+export function sliceInline(t: Inline[] | string, from: number): Inline[] {
+  const runs = typeof t === 'string' ? [t] : t;
+  const out: Inline[] = [];
+  let skip = from;
+  for (const r of runs) {
+    if (typeof r === 'object' && 'info' in r) { if (skip <= 0) out.push(r); skip -= 2; continue; }
+    const s = runText(r);
+    const k = Math.max(0, Math.min(s.length, skip));
+    skip -= s.length;
+    if (k >= s.length) continue;
+    const rest = s.slice(k);
+    if (typeof r === 'string') out.push(rest);
+    else if ('b' in r) out.push({ b: rest });
+    else if ('link' in r) out.push({ ...r, link: rest });
+    else if ('quote' in r) out.push({ quote: rest });
+  }
+  return out;
+}
+
+/** A reply still streaming in: its last `fresh` characters are a chunk that is fading in, `p` (0..1) of the way. */
+export type StreamTail = { fresh: number; p: number };
 
 /**
  * The messages as they stand when `progress` (0..1) of the conversation has streamed in. Whole user
@@ -160,7 +184,7 @@ const ReplyActions = ({ size }: { size: number }) => (
 );
 
 /** The AskUserQuestion board: header, question, numbered options with descriptions, the Other row. */
-function QuestionBoard({ q, body, style, onPick }: { q: Extract<Msg, { kind: 'question' }>; body: number; style: React.CSSProperties; onPick?: (index: number) => void }) {
+function QuestionBoard({ q, body, style, onPick, tap }: { q: Extract<Msg, { kind: 'question' }>; body: number; style: React.CSSProperties; onPick?: (index: number) => void; tap?: string }) {
   const rows = [...q.options.map((o) => ({ ...o, other: false })), ...(q.other === false ? [] : [{ label: 'Other', description: 'Type your own answer', recommended: false, other: true }])];
   return (
     <div data-kind="question" style={{ ...style, border: `1px solid ${C.line}`, borderRadius: 10, padding: `${body * 0.8}px ${body}px` }}>
@@ -182,13 +206,13 @@ function QuestionBoard({ q, body, style, onPick }: { q: Extract<Msg, { kind: 'qu
         // row's exact geometry and resets what a browser gives a button, so the picture does not move.
         if (onPick && !o.other) {
           return (
-            <button key={j} type="button" data-part="question-option" data-index={j} data-picked={picked ? 'true' : undefined} data-recommended={o.recommended ? 'true' : undefined} onClick={() => onPick(j)} style={{ ...row, boxSizing: 'border-box', appearance: 'none', border: 'none', margin: 0, textAlign: 'left', width: '100%', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
+            <button key={j} type="button" data-part="question-option" data-index={j} data-tap={tap ? `${tap}:${j}` : undefined} data-picked={picked ? 'true' : undefined} data-recommended={o.recommended ? 'true' : undefined} onClick={() => onPick(j)} style={{ ...row, boxSizing: 'border-box', appearance: 'none', border: 'none', margin: 0, textAlign: 'left', width: '100%', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
               {inner}
             </button>
           );
         }
         return (
-          <div key={j} data-part={o.other ? 'other' : 'option'} data-picked={picked ? 'true' : undefined} data-recommended={o.recommended ? 'true' : undefined} style={row}>
+          <div key={j} data-part={o.other ? 'other' : 'option'} data-tap={tap ? `${tap}:${j}` : undefined} data-picked={picked ? 'true' : undefined} data-recommended={o.recommended ? 'true' : undefined} style={row}>
             {inner}
           </div>
         );
@@ -197,16 +221,39 @@ function QuestionBoard({ q, body, style, onPick }: { q: Extract<Msg, { kind: 'qu
   );
 }
 
+/** What a host may move in a chat: each message's enter progress, a streaming reply's fresh chunk, reduced motion. */
+export type ChatMotion = {
+  enter?: (number | undefined)[];
+  stream?: (StreamTail | undefined)[];
+  reduced?: boolean;
+  /**
+   * a row opening up inside the list (not at its end): its drawn height `h` (the host's layout) and linear progress `p`
+   * of the expand; the row and its gap grow from 0 (growOf), so what is under it slides down
+   */
+  grow?: ({ h: number; p: number } | undefined)[];
+  /** a host's stable id per message: each row of a `question` then carries `data-tap="<id>:<row>"` (Other last), so a host can name what a finger taps */
+  taps?: (string | undefined)[];
+};
+
 /**
  * The message column, dark. `body`/`line` set the text size (16/23 on the desktop app, 19/27 on the
  * iPhone); `toolIcons` draws the phone's list icon before a folded row; `turn` spins live marks; `onPick`
  * makes each option of a `question` a button (`data-part="question-option"`, `data-index`) that calls it.
+ * Motion (motion.ts): `enter[i]` is message i's enter progress 0..1 (left out: at rest), drawn with the measured fade-up
+ * or step-in; `stream[i]` fades a streaming reply's newest chunk; `reduced` draws no rise and no ease.
  */
-export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn = 0, toolIcons = false, linkTone = 'ink', onPick }: { msgs: Msg[]; body: number; line: number; bubbleMax?: string | number; gap?: number; turn?: number; toolIcons?: boolean; linkTone?: 'ink' | 'blue'; onPick?: (index: number) => void }) {
+/** A row opening up fades its growing (bottom) edge over `px`, so the clip never shows a half-cut line of text. */
+const edgeFade = (px: number): React.CSSProperties => {
+  const mask = `linear-gradient(to bottom, #000 calc(100% - ${Math.round(px * 100) / 100}px), transparent)`;
+  return { WebkitMaskImage: mask, maskImage: mask };
+};
+
+export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn = 0, toolIcons = false, linkTone = 'ink', onPick, enter, stream, reduced = false, taps, grow }: { msgs: Msg[]; body: number; line: number; bubbleMax?: string | number; gap?: number; turn?: number; toolIcons?: boolean; linkTone?: 'ink' | 'blue'; onPick?: (index: number) => void } & ChatMotion) {
   return (
     <div style={{ fontFamily: C.sans, fontSize: body, lineHeight: `${line}px`, color: C.ink }}>
       {msgs.map((m, i) => {
-        const mb = { marginBottom: gap };
+        const g = grow?.[i] ? growOf(grow[i]!.h, gap, grow[i]!.p, reduced) : undefined;
+        const mb: React.CSSProperties = { marginBottom: g ? g.gap : gap, ...enterStyle(m.kind, enter?.[i], reduced), ...(g ? { maxHeight: g.height, overflow: 'hidden', ...edgeFade(Math.min(line, g.height)) } : {}) };
         switch (m.kind) {
           case 'user':
             return (
@@ -217,7 +264,13 @@ export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn
           case 'reply':
             return (
               <div key={i} data-kind="reply" style={mb}>
-                <div><Runs text={m.text} size={body} tone={linkTone} /></div>
+                <div>{(() => {
+                  const st = stream?.[i];
+                  const len = textOf(m.text).length;
+                  if (!st || st.fresh <= 0 || st.p >= 1) return <Runs text={m.text} size={body} tone={linkTone} />;
+                  const cut = Math.max(0, len - st.fresh);
+                  return <><Runs text={cutInline(m.text, cut)} size={body} tone={linkTone} /><span data-part="stream-fresh" style={{ opacity: Math.round(streamOpacity(st.p, reduced) * 1000) / 1000 }}><Runs text={sliceInline(m.text, cut)} size={body} tone={linkTone} /></span></>;
+                })()}</div>
                 {m.bullets && m.bullets.length > 0 && (
                   <ul style={{ margin: `${body * 0.5}px 0 0`, paddingLeft: body * 2.2 }}>
                     {m.bullets.map((b, j) => <li key={j} style={{ marginBottom: body * 0.25 }}><Runs text={b} size={body} tone={linkTone} /></li>)}
@@ -256,7 +309,7 @@ export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn
               </div>
             );
           case 'question':
-            return <QuestionBoard key={i} q={m} body={body} style={mb} onPick={onPick} />;
+            return <QuestionBoard key={i} q={m} body={body} style={mb} onPick={onPick} tap={taps?.[i]} />;
           case 'agents':
             return (
               <div key={i} data-kind="agents" style={mb}>
