@@ -14,9 +14,9 @@ export type Bezier = readonly [number, number, number, number];
 /**
  * A new message (the person's bubble, a reply, a board, a card): opacity 0 to 1 and a 10 px rise to rest, over 300 ms.
  * Measured row: "Message fade-up (shared chat component)", keyframes `message-fade-up` (opacity from
- * --message-fade-up-from, default 0, to 1; translateY(10px) to 0). Its duration and easing were not shown live; the
- * controller's ruling of 2026-12-03 (Ruling 33) sets 300 ms and cubic-bezier(.22,1,.36,1), the curve of the measured
- * `timeline-block-enter` row.
+ * --message-fade-up-from, default 0, to 1; translateY(10px) to 0). Its duration and easing were not shown live, so
+ * they are ours, not measured: 300 ms and cubic-bezier(.22,1,.36,1), the curve of the measured `timeline-block-enter`
+ * row.
  */
 export const MESSAGE_ENTER = { opacityFrom: 0, rise: 10, ms: 300, easing: [0.22, 1, 0.36, 1] as Bezier, measured: 'keyframes' } as const;
 
@@ -28,9 +28,8 @@ export const STEP_ENTER = { opacityFrom: 0, rise: 4, ms: 300, easing: [0, 0, 0.5
 
 /**
  * Following the newest message. Measured row: "Scroll container", scroll-behavior auto, overflow-anchor none: the real
- * app follows in JavaScript, and its duration could not be read without sending a message. OURS, not measured: the
- * life player eases the follow over 300 ms on the message-enter curve, because a jump is the jitter it exists to
- * remove (Ruling 33).
+ * app follows in JavaScript, and its duration could not be read without sending a message. Ours, not measured: 300 ms
+ * on the message-enter curve, because a jump reads as jitter.
  */
 export const SCROLL_FOLLOW = { ms: 300, easing: [0.22, 1, 0.36, 1] as Bezier, measured: false } as const;
 

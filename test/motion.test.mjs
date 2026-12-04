@@ -106,6 +106,9 @@ test('a row opening up inside the list grows its height and gap from 0 over the 
   const m = kit.PHONE_CHAT.metrics;
   const html = mobile({ messages: MSGS, grow: [undefined, { h: 27, p: 0.5 }, undefined] });
   assert.match(html, new RegExp(`data-kind="tool" style="margin-bottom:${half.gap}px;max-height:${half.height}px;overflow:hidden;`));
+  // the growing edge fades over one line, so a half-cut line of text never shows
+  assert.match(html, /data-kind="tool" style="[^"]*mask-image:linear-gradient\(to bottom, #000 calc\(100% - \d+(\.\d+)?px\), transparent\)/);
+  assert.doesNotMatch(mobile({ messages: MSGS }), /mask-image/);
   const lay = kit.chatLayout(MSGS, m, [undefined, { h: m.line, p: 0.5 }, undefined]);
   const full = kit.chatLayout(MSGS, m);
   assert.ok(Math.abs(full.total - lay.total - (m.line - kit.growOf(m.line, m.gap, 0.5).height) - (m.gap - kit.growOf(m.line, m.gap, 0.5).gap)) < 1e-9);

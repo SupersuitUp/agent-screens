@@ -242,12 +242,18 @@ export type ChatMotion = {
  * Motion (motion.ts): `enter[i]` is message i's enter progress 0..1 (left out: at rest), drawn with the measured fade-up
  * or step-in; `stream[i]` fades a streaming reply's newest chunk; `reduced` draws no rise and no ease.
  */
+/** A row opening up fades its growing (bottom) edge over `px`, so the clip never shows a half-cut line of text. */
+const edgeFade = (px: number): React.CSSProperties => {
+  const mask = `linear-gradient(to bottom, #000 calc(100% - ${Math.round(px * 100) / 100}px), transparent)`;
+  return { WebkitMaskImage: mask, maskImage: mask };
+};
+
 export function ChatColumn({ msgs, body, line, bubbleMax = '82%', gap = 18, turn = 0, toolIcons = false, linkTone = 'ink', onPick, enter, stream, reduced = false, taps, grow }: { msgs: Msg[]; body: number; line: number; bubbleMax?: string | number; gap?: number; turn?: number; toolIcons?: boolean; linkTone?: 'ink' | 'blue'; onPick?: (index: number) => void } & ChatMotion) {
   return (
     <div style={{ fontFamily: C.sans, fontSize: body, lineHeight: `${line}px`, color: C.ink }}>
       {msgs.map((m, i) => {
         const g = grow?.[i] ? growOf(grow[i]!.h, gap, grow[i]!.p, reduced) : undefined;
-        const mb: React.CSSProperties = { marginBottom: g ? g.gap : gap, ...enterStyle(m.kind, enter?.[i], reduced), ...(g ? { maxHeight: g.height, overflow: 'hidden' } : {}) };
+        const mb: React.CSSProperties = { marginBottom: g ? g.gap : gap, ...enterStyle(m.kind, enter?.[i], reduced), ...(g ? { maxHeight: g.height, overflow: 'hidden', ...edgeFade(Math.min(line, g.height)) } : {}) };
         switch (m.kind) {
           case 'user':
             return (
