@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/agent-screens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The Claude Code desktop and iPhone screens as React components, drawn from captures of the real app. No logo, no capture.",
   "license": "MIT",
   "type": "module",
