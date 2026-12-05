@@ -124,7 +124,7 @@ function SessionView({ title = 'Spring order quote', emoji, repo = 'nate-workspa
         <span style={{ marginLeft: 'auto', width: 150, borderRadius: P.headH / 2, background: 'rgba(40,40,40,0.92)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px' }}>
           {working ? <Spinner size={22} color="#7AA5E6" turn={turn} /> : <span style={{ width: 22 }} />}
           <span style={{ display: 'flex', gap: 4 }}>{[0, 1, 2].map((i) => <span key={i} style={{ width: 5, height: 5, borderRadius: 3, background: C.ink }} />)}</span>
-          <span style={{ fontSize: 18, fontWeight: 300 }}>i</span>
+          <span style={{ fontSize: 18, fontWeight: 400 }}>i</span>
         </span>
       </div>
       <PhoneComposer text={composer.text} placeholder={composer.placeholder ?? (working ? 'Queue for after this turn…' : 'Reply to Claude or hold to talk')} working={working} tap={sendTap} />

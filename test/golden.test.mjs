@@ -9,7 +9,11 @@ import { ROOT, loadKit, React, renderToStaticMarkup } from './load-kit.mjs';
 import { goldenCases } from './golden-cases.mjs';
 
 const kit = loadKit();
-const golden = JSON.parse(readFileSync(join(ROOT, 'test', 'fixtures', 'golden-ecb9d41.json'), 'utf8'));
+// The second deliberate change (2026-12-05): the mobile header's info glyph is set at 400, never light. The pinned
+// fixture keeps ecb9d41's bytes; this one substitution is the whole of the difference.
+const LIGHT_I = '<span style="font-size:18px;font-weight:300">i</span>';
+const golden = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(ROOT, 'test', 'fixtures', 'golden-ecb9d41.json'), 'utf8')))
+  .map(([k, v]) => [k, v.replaceAll(LIGHT_I, LIGHT_I.replace('300', '400'))]));
 
 test('default props draw exactly what release ecb9d41 drew, on the phone and the desktop, working or not', () => {
   const cases = goldenCases(kit);
@@ -23,4 +27,10 @@ test('the deliberate change: a working phone with text in the box shows send (th
   const draw = (p) => renderToStaticMarkup(React.createElement(kit.ClaudeCodeMobile, { title: 'T', messages: [], ...p }));
   assert.doesNotMatch(draw({ working: true, composer: { text: 'next' } }), /data-part="stop"/);
   assert.match(draw({ working: true }), /data-part="stop"/, 'an empty box while working still shows stop');
+});
+
+test('the second deliberate change: the mobile header info glyph is drawn at 400', () => {
+  const html = renderToStaticMarkup(React.createElement(kit.ClaudeCodeMobile, { title: 'T', messages: [] }));
+  assert.match(html, /font-size:18px;font-weight:400">i</);
+  assert.doesNotMatch(html, /font-weight:300/);
 });

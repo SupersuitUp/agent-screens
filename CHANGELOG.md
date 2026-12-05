@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The phone header's info glyph is set at 400 instead of 300; no source may set a weight under 400 (`test/clean.test.mjs`).
+
 ## 0.1.1 (2026-12-05)
 
 The first release on npm (0.1.0 was only ever shared as a tarball and a git pin). Install with `npm install @supersuit/agent-screens`.
